@@ -374,8 +374,7 @@ def plot_bar_rankings(annData, table_name, ranking, type = None, filter_sign = N
         plt.tight_layout()
         plt.show()
 
-
-def plot_sankey(lrobj_tbl, target = None, ligand_cluster = None, receptor_cluster = None, plt_name = None, threshold = 50, tfflag = True):
+def plot_sankey(lrobj_tbl, target = None, ligand_cluster = None, receptor_cluster = None, plt_name = None, threshold = 50, tfflag = True, vmin=None, vmax=None):
     """
     This function selected genes sankey plot
 
@@ -398,6 +397,10 @@ def plot_sankey(lrobj_tbl, target = None, ligand_cluster = None, receptor_cluste
 
     threshold :
         top_n n value
+    vmin:
+        colorbar limits
+    vmax:
+            colorbar limits
     
     Returns
     -------
@@ -443,8 +446,10 @@ def plot_sankey(lrobj_tbl, target = None, ligand_cluster = None, receptor_cluste
         data = data.loc[data['LRScore'].abs().nlargest(min(len(data), threshold)).index]
         title = plt_name
 
-        gen_sankey(data, cat_cols, value_cols, title)
-    
+        fig1,ax1= gen_sankey(data, cat_cols, value_cols, title,vmin,vmax)
+        fig1.tight_layout()
+        fig1.show()
+        return fig1,ax1
     else:
         print(f"Gene->{target} Not Found")
     
@@ -558,7 +563,7 @@ def gen_sankey2(df, cat_cols=[], value_cols='', title='Sankey Diagram'):
     
     fig.show(config={"responsive": True})
 
-def gen_sankey(df, cat_cols=[], value_cols='', title='Sankey Diagram'):
+def gen_sankey(df, cat_cols=[], value_cols='', title='Sankey Diagram', vmin=None,vmax=None):
     """
     Helper function to the function plot_sankey()
 
@@ -575,6 +580,10 @@ def gen_sankey(df, cat_cols=[], value_cols='', title='Sankey Diagram'):
 
     title :
         Title of Sankey plot
+     vmin:
+            colorbar limits
+    vmax:
+                colorbar limits
     
     Returns
     -------
@@ -598,9 +607,9 @@ def gen_sankey(df, cat_cols=[], value_cols='', title='Sankey Diagram'):
             tempDf = df[[cat_cols[i],cat_cols[i+1],value_cols]]
             tempDf.columns = ['source','target','count']
             sourceTargetDf = pd.concat([sourceTargetDf,tempDf])
-    
-    vmin = sourceTargetDf['count'].min()
-    vmax = sourceTargetDf['count'].max()
+    if vmin == None or vmax==None:
+        vmin = sourceTargetDf['count'].min()
+        vmax = sourceTargetDf['count'].max()
     limit = max(abs(vmin), abs(vmax))
     vcenter = 0
     norm = mcolors.TwoSlopeNorm(vmin=-limit, vcenter=vcenter, vmax=limit)
@@ -641,8 +650,7 @@ def gen_sankey(df, cat_cols=[], value_cols='', title='Sankey Diagram'):
     ax.text(x=2.95, y=1.02, s="Target", fontsize=10)
 
     ax.set_title(title)
-    plt.tight_layout()
-    plt.show()
+    return fig,ax 
 
 def gene_annotation(gene_list_to_profile,
                     num_gos: int = 15,
